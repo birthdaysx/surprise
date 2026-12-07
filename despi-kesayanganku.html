@@ -348,7 +348,7 @@
 <body>
     <!-- 1. BACKSOUND LAGU: Samain (blue.mp3) -->
     <audio id="birthday-music" loop preload="auto">
-        <source src="https://birthdaysx.github.io/Musik/kota-ini.mp3" type="audio/mpeg">
+        <source src="https://birthdaysx.github.io/Musik/bergema-selamanya.mp3" type="audio/mpeg"> 
     </audio>
 
     <!-- Canvas 1: Kembang Api -->
@@ -367,7 +367,7 @@
     <!-- HALAMAN 2 -->
     <div id="page-2" class="page hidden">
         <div id="wishes-hint-text">
-            ✨ Klik 7x layar untuk lihat semua Wishes ✨
+            ✨Tap-tap layar untuk lihat semua Wishes ✨ 
         </div>
         <button id="next-page-btn">Lihat Pesan Spesial ✨</button> 
     </div>
@@ -518,8 +518,8 @@
                 this.isCinematic = isCinematic;
                 const angle = Math.atan2(targetY - this.y, targetX - this.x);
                 this.speed = isCinematic ? 0.01 : 2.5;             
-                this.acceleration = isCinematic ? 1.018   : 1.1; 
-                this.velocityUnit = { x: Math.cos(angle), y: Math.sin(angle) }; 
+                this.acceleration = isCinematic ? 1.023   : 1.1;  
+                this.velocityUnit = { x: Math.cos(angle), y: Math.sin(angle) };  
                 this.hue = isCinematic ? 0 : random(0, 360);
                 this.color = isCinematic ? '#E0FFFF' : `hsl(${this.hue}, 100%, 70%)`;
             }
