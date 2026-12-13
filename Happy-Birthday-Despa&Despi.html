@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&family=Pacifico&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Despa & Despi! 🌷</title>   
+    <style>
+        :root {  
+            /* Tema Biru Muda Pastel */
+            --blue-soft: #b6d8ff;
+            --blue-bright: #d6ecff;
+            --text-color: #4a5568;
+            --accent-blue: #6aa3ff;  
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(to bottom, var(--blue-soft), var(--blue-bright));
+            overflow: hidden;
+            color: var(--text-color);
+        }
+
+        /* Hujan Emoticon */
+        .emoji-rain {
+            position: fixed;
+            top: -10%;
+            z-index: 0;
+            user-select: none;
+            pointer-events: none;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(110vh) rotate(360deg); }
+        }
+
+        /* Container Utama */
+        #content-container {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        /* Kotak Konten (Glassmorphism Effect) */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 28px 22px;
+            box-shadow: 0 8px 32px 0 rgba(74, 119, 189, 0.18);
+            border: 2px solid rgba(106, 163, 255, 0.45);
+            max-width: 410px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .page {
+            display: none;
+            width: 100%;
+            animation: fadeIn 0.8s ease-in-out;
+        }
+
+        .active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.92); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Media Stiker Nailong */
+        .sticker-gif {
+            width: 155px;
+            height: auto; 
+            margin-bottom: 10px;
+            border-radius: 15px;
+        }
+
+        .photo-frame {
+            width: 200px;
+            border-radius: 15px;
+            border: 5px solid white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 15px;
+        }
+
+        .photo-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .photo-small {
+            width: 130px;
+        }
+
+        /* Kalender Mini */
+        .calendar {
+            background: white;
+            border-radius: 12px;
+            padding: 12px;
+            width: 215px;
+            margin: 10px auto 15px auto;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+            font-size: 0.8rem;
+        }
+        .calendar-header {
+            font-weight: bold;
+            color: var(--accent-blue);
+            margin-bottom: 6px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+            font-size: 0.9rem;
+        }
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 2px;
+        }
+        .day {
+            padding: 5px 0;
+            position: relative;
+            z-index: 1; 
+        }
+        .today-circle {
+            position: absolute;
+            top: 55%;   
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 30px; 
+            height: 30px; 
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%236aa3ff'%3E%3Cpath d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/%3E%3C/svg%3E");
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            animation: circleScale 0.8s ease-out forwards; 
+            animation-delay: 0.5s;
+            opacity: 0;
+            z-index: -1; 
+        }  
+        @keyframes circleScale {
+            from { transform: translate(-50%, -50%) scale(2); opacity: 0; }
+            to { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
+        }
+
+        /* Tulisan */
+        h1 { font-size: 1.15rem; margin: 6px 0; color: #2d3748; line-height: 1.4; }
+        h3 { font-size: 0.98rem; color: #3a4659; line-height: 1.5; margin: 8px 0; }
+        p { font-size: 0.93rem; margin: 6px 0; line-height: 1.55; font-weight: 600; }
+        
+        /* Tombol & Layout Tombol */
+        button { 
+            background-color: var(--accent-blue);
+            border: none;
+            padding: 12px 28px;
+            border-radius: 25px;
+            color: white;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: bold;
+            font-size: 0.95rem;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(106, 163, 255, 0.35);
+            transition: 0.3s;
+            width: 100%;
+            max-width: 240px;
+        }
+        button:hover { transform: scale(1.04); background-color: #8ab8ff; }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            margin-top: 18px;
+        }
+
+        /* Style Khusus Tombol Kembali */
+        .back-btn {
+            background-color: rgba(106, 163, 255, 0.15);
+            color: var(--text-color);
+            border: 2px solid var(--accent-blue);
+            box-shadow: none;
+            padding: 7px 20px; 
+            font-size: 0.85rem;
+            width: auto; 
+            min-width: 115px;
+        }
+        .back-btn:hover {
+            background-color: rgba(106, 163, 255, 0.3);
+        }
+
+        .single-btn { margin-top: 18px; }
+
+        /* Watermark */
+        #watermark {
+            position: fixed;
+            bottom: 10px;
+            right: 15px;
+            font-size: 0.72rem;
+            color: rgba(0, 0, 0, 0.35);
+            animation: blink 3s infinite;
+            z-index: 100;
+            text-align: right;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 0.35; }
+            50% { opacity: 1; }
+        }
+
+        /* Typewriter Page */
+        #typewriter {
+            font-size: 0.86rem;
+            white-space: pre-wrap;
+            text-align: left;
+            max-width: 100%;
+            height: 240px;
+            overflow-y: auto;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.65);
+            border-radius: 15px;
+            margin-top: 10px;
+            line-height: 1.55;
+            font-weight: 600;
+            color: #374151;
+            box-sizing: border-box;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Backsound Lagu sesuai request: about-you.mp3 -->
+    <audio id="bgMusic" loop>
+        <source src="https://birthdaysx.github.io/Musik/about-you.mp3" type="audio/mpeg">
+    </audio> 
+
+    <div style="font-family: 'Lucida Calligraphy', cursive;" id="watermark">for Despa & Despi 🌷</div>
+
+    <div id="content-container"> 
+        <div class="glass-card"> 
+             
+            <!-- PAGE 1 -->
+            <div class="page active" id="p1"> 
+                <img src="https://birthdaysx.github.io/Foto3/long1.webp" alt="Nailong" class="sticker-gif">
+                <h1>AYU DESPA PUTRI AZZAHRA &amp; ADE DESPI PUTRI AZZAHRA 🌷🌷🌷🌷🌷</h1> 
+                <p>Ada sesuatu buat kalian</p> 
+                <button class="single-btn" onclick="nextPage(1)">Buka ✨</button> 
+            </div>
+
+            <!-- PAGE 2 (Kalender 13 Desember) -->
+            <div class="page" id="p2"> 
+                <div class="calendar"> 
+                    <div class="calendar-header" id="monthLabel">Desember</div>
+                    <div class="calendar-grid" id="calendarGrid">
+                        <!-- Grid di-generate otomatis oleh JS -->
+                    </div>
+                </div> 
+                <p>Selamat ulang tahun buat dua manusia yang lahir di hari yang sama, wajah yang sama, hobi (jajan) sama, tapi semoga nggak punya kebiasaan ngambek di waktu yang bersamaan.</p>
+                <div class="btn-group">
+                    <button onclick="nextPage(2)">Lanjut 🌷</button>
+                    <button onclick="prevPage(2)" class="back-btn">Kembali</button>
+                </div> 
+            </div>
+
+            <!-- PAGE 3 -->
+            <div class="page" id="p3">  
+                <img src="https://birthdaysx.github.io/Foto3/long3.webp" alt="Nailong" class="sticker-gif">
+                <p>Makin bertambah umur, makin cantik saja kalian berdua!</p>
+                <div class="btn-group">
+                    <button onclick="nextPage(3)">Lanjut ✨</button>  
+                    <button onclick="prevPage(3)" class="back-btn">Kembali</button>
+                </div>
+            </div>
+
+            <!-- PAGE 4 -->
+            <div class="page" id="p4">
+                <img src="https://birthdaysx.github.io/Foto2/nai1.gif" alt="Nailong" class="sticker-gif">
+                <p>Aku punya sesuatu buat kalian berdua, dibaca pelan aja, gak usah buru-buru, karena aku sama bang dodi tidak kemana-mana.</p>
+                <div class="btn-group">
+                    <button onclick="nextPage(4)">Okayy 🤍</button> 
+                    <button onclick="prevPage(4)" class="back-btn">Kembali</button>
+                </div>
+            </div>
+
+            <!-- PAGE 5 -->
+            <div class="page" id="p5">
+                <img src="https://birthdaysx.github.io/Foto6/kemb1.jpeg" class="photo-frame"> 
+                <p>Kalian pantas dapatin semua cinta dan kebahagiaan didunia hari ini, esok dan selamanya.</p>
+                <div class="btn-group">
+                    <button onclick="nextPage(5)">Lanjut 🌷</button> 
+                    <button onclick="prevPage(5)" class="back-btn">Kembali</button> 
+                </div>
+            </div>
+
+            <!-- PAGE 6 -->
+            <div class="page" id="p6"> 
+                <div class="photo-group">
+                    <img src="https://birthdaysx.github.io/Foto6/kemb2.jpeg" class="photo-frame photo-small"> 
+                    <img src="https://birthdaysx.github.io/Foto6/kemb3.jpeg" class="photo-frame photo-small"> 
+                </div>
+                <p>Setiap tahun, semakin dewasa dalam menyikapi semua hal. Kalo ditanya, apa yang paling indah hari ini? Jawabannya, melihat kalian berdua bahagia.</p>
+                <div class="btn-group"> 
+                    <button onclick="nextPage(6)">Lanjut ✨</button>  
+                    <button onclick="prevPage(6)" class="back-btn">Kembali</button>
+                </div>
+            </div>
+
+            <!-- PAGE 7 -->
+            <div class="page" id="p7">  
+                <img src="https://birthdaysx.github.io/Foto6/kemb4.jpeg" class="photo-frame">  
+                <p>Aku sama bang dodi, Selalu sayang kalian setiap harinya dan InsyaAllah akan terus bertambah. masih ada surat lagi, dibaca pelan-pelan ya.</p> 
+                <div class="btn-group"> 
+                    <button onclick="nextPage(7)">Baca Surat 💌</button>  
+                    <button onclick="prevPage(7)" class="back-btn">Kembali</button>
+                </div>
+            </div> 
+ 
+            <!-- PAGE 8 (Surat Utama) -->
+            <div class="page" id="p8">
+                <img src="https://media1.tenor.com/m/2SzlD_vQ4sIAAAAC/nai-long.gif" alt="Nailong" class="sticker-gif" style="width: 115px;"> 
+                <h1 style="font-size: 1.05rem;">HAPPY BIRTHDAY DESPA &amp; DESPI 🌷</h1>  
+                <div id="typewriter"></div>   
+                
+                <div class="btn-group" id="p8-buttons" style="display: none; animation: fadeIn 1s;"> 
+                    <button id="waButton" onclick="balasWA()">Spesial Buat Kalian</button>
+                    <button onclick="prevPage(8)" class="back-btn">Kembali</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Konfigurasi Emoticon Hujan (Nuansa Tulip & Biru)
+        const emojis = ['🌷', '💙', '✨', '🎂', '🦋'];
+        
+        function createEmoji() {
+            const e = document.createElement('div');
+            e.className = 'emoji-rain';
+            e.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+            e.style.left = Math.random() * 100 + 'vw';
+            e.style.animationDuration = Math.random() * 3 + 2.5 + 's';
+            e.style.fontSize = Math.random() * 18 + 12 + 'px';
+            document.body.appendChild(e);
+            setTimeout(() => e.remove(), 5500);
+        }
+        setInterval(createEmoji, 320);
+
+        // Generate Kalender 13 Desember
+        function generateCalendar() { 
+            document.getElementById('monthLabel').innerText = "13 Desember";  
+            
+            const grid = document.getElementById('calendarGrid');  
+            const targetDay = 13; // Tanggal 13 Desember yang dilingkari love
+            
+            for(let i = 1; i <= 31; i++) { 
+                const dayDiv = document.createElement('div');
+                dayDiv.className = 'day';
+                dayDiv.innerText = i;
+                if(i === targetDay) {
+                    const circle = document.createElement('div');
+                    circle.className = 'today-circle';
+                    dayDiv.appendChild(circle);
+                    dayDiv.style.fontWeight = 'bold';
+                    dayDiv.style.color = 'white';
+                }
+                grid.appendChild(dayDiv);
+            }
+        }
+        generateCalendar();
+
+        // Navigasi Halaman Maju
+        function nextPage(current) {
+            if(current === 1) {
+                document.getElementById('bgMusic').play().catch(() => {});
+            }
+            if(current === 7) {
+                confetti({
+                    particleCount: 150,
+                    spread: 75,
+                    origin: { y: 0.6 },
+                    colors: ['#6aa3ff', '#a0e4ff', '#ffd166', '#ffffff']
+                });
+            }
+
+            document.getElementById('p' + current).classList.remove('active');
+            const next = current + 1;
+            document.getElementById('p' + next).classList.add('active');
+
+            if(next === 8) {
+                startTypewriter();
+            }
+        } 
+
+        // Navigasi Halaman Mundur (Kembali)
+        function prevPage(current) {
+            document.getElementById('p' + current).classList.remove('active');
+            const prev = current - 1;
+            document.getElementById('p' + prev).classList.add('active');
+        }
+ 
+        // Isi Surat Utama (Page 8)
+        const text = `Selamat ulang tahun Despa & Despi. 
+
+Selamat bertambah usia buat kalian berdua! Semoga panjang umur, sehat selalu, makin lucu, makin cantik, makin bahagia, rezekinya lancar, dan semua keinginan baiknya satu per satu tercapai.
+
+Semoga di usia yang baru ini makin dewasa, walaupun juga terkadang masih lucu kekanak-kanakan. 
+
+Kalian memang kembar, tapi doa baiknya dapat masing-masing, bukan satu kebagian bahagia dan satunya kebagian drama.
+
+Pokoknya, tetap jadi dua wanita hebat dengan keunikan masing-masing. Jangan berubah, kecuali kalau berubah jadi makin kaya dan makin bahagia.\n\n`; 
+
+        function startTypewriter() {
+            let i = 0;
+            const target = document.getElementById("typewriter");
+            target.innerHTML = ""; 
+            document.getElementById("p8-buttons").style.display = "none"; 
+            
+            function type() {
+                if (i < text.length) { 
+                    target.innerHTML += text.charAt(i);
+                    i++;
+                    target.scrollTop = target.scrollHeight;
+                    setTimeout(type, 40);
+                } else {
+                    target.innerHTML += "<strong>Happy Birthday Despa &amp; Despi! 🌷💙</strong>";    
+                    target.scrollTop = target.scrollHeight;
+                    
+                    const p8Btns = document.getElementById("p8-buttons");
+                    p8Btns.style.display = "flex";
+                }
+            } 
+            type();
+        }
+
+        // Fungsi Redirect ke WhatsApp
+        function balasWA() {
+            const phoneNumber = "6281342785385";
+            const message = "";  
+            const encodedMessage = encodeURIComponent(message);
+            window.open(`https://vt.tiktok.com/ZSGhrCbpT/`, '_blank');
+        }
+    </script>
+</body>
+</html>
